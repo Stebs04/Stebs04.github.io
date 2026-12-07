@@ -45,6 +45,14 @@ header p {
     margin-bottom: 30px;
 }
 
+/* Contenitore bottoni CV */
+.cv-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
 /* Stile del bottone del CV */
 .btn {
     display: inline-block;
@@ -62,6 +70,16 @@ header p {
     background-color: var(--primary-hover);
     transform: translateY(-2px); /* Effetto sollevamento */
     box-shadow: 0 6px 12px rgba(37, 99, 235, 0.3);
+}
+
+.btn-secondary {
+    background-color: var(--text-main);
+    box-shadow: 0 4px 6px rgba(30, 41, 59, 0.2);
+}
+
+.btn-secondary:hover {
+    background-color: #0f172a;
+    box-shadow: 0 6px 12px rgba(30, 41, 59, 0.3);
 }
 
 /* --- SEZIONE PROGETTI --- */
