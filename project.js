@@ -1,9 +1,10 @@
 // INSERISCI QUI IL TUO USERNAME GITHUB
-const githubUsername = 'Stebs04'; 
+const githubUsername = 'Stebs04';
 
 // Cartelle supportate per gli screenshot (a qualsiasi profondità nel repository)
 const SCREENSHOT_DIR_REGEX = /(?:^|\/)(?:sc[h]?reenshots?|portfolio-images)\//i;
 const IMAGE_EXT_REGEX = /\.(?:jpg|jpeg|png|gif|webp)$/i;
+const CACHE_TTL_MS = 10 * 60 * 1000;
 
 // Legge il nome del repository dall'URL (es. ?repo=mio-progetto)
 const urlParams = new URLSearchParams(window.location.search);
@@ -12,12 +13,39 @@ const repoName = urlParams.get('repo');
 let images = [];
 let currentImageIndex = 0;
 
-function showNoImages() {
+function readCache(key) {
+    try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (Date.now() - parsed.timestamp > CACHE_TTL_MS) {
+            return null;
+        }
+        return parsed.data;
+    } catch {
+        return null;
+    }
+}
+
+function writeCache(key, data) {
+    try {
+        localStorage.setItem(key, JSON.stringify({
+            timestamp: Date.now(),
+            data
+        }));
+    } catch {
+        // Ignora eventuali errori di quota localStorage
+    }
+}
+
+function showNoImages(message = 'Nessuna immagine trovata per questo progetto.') {
     const carousel = document.getElementById('carousel-container');
     carousel.classList.remove('carousel-visible');
     carousel.classList.add('carousel-hidden');
     document.getElementById('carousel-img').removeAttribute('src');
-    document.getElementById('no-images-msg').style.display = 'block';
+    const msgEl = document.getElementById('no-images-msg');
+    msgEl.textContent = message;
+    msgEl.style.display = 'block';
 }
 
 function buildRawUrl(branch, path) {
@@ -25,26 +53,100 @@ function buildRawUrl(branch, path) {
     return `https://raw.githubusercontent.com/${githubUsername}/${encodeURIComponent(repoName)}/${encodeURIComponent(branch)}/${encodedPath}`;
 }
 
+async function fetchFallbackData() {
+    try {
+        const res = await fetch('data/projects-cache.json');
+        if (!res.ok) return null;
+        return await res.json();
+    } catch {
+        return null;
+    }
+}
+
+async function fetchRepoMetadata() {
+    const cachedRepos = readCache(`gh_repos_${githubUsername}`);
+    if (Array.isArray(cachedRepos)) {
+        const match = cachedRepos.find(r => r.name === repoName);
+        if (match) return { repo: match, rateLimited: false };
+    }
+
+    const cachedSingle = readCache(`gh_repo_${githubUsername}_${repoName}`);
+    if (cachedSingle) {
+        return { repo: cachedSingle, rateLimited: false };
+    }
+
+    try {
+        const repoRes = await fetch(`https://api.github.com/repos/${githubUsername}/${encodeURIComponent(repoName)}`);
+        if (repoRes.ok) {
+            const repo = await repoRes.json();
+            writeCache(`gh_repo_${githubUsername}_${repoName}`, repo);
+            return { repo, rateLimited: false };
+        }
+
+        const isRateLimit = repoRes.status === 403 || repoRes.status === 429;
+        if (isRateLimit) {
+            const fallback = await fetchFallbackData();
+            const match = fallback?.repos?.find(r => r.name === repoName) || null;
+            return { repo: match, rateLimited: true };
+        }
+        return { repo: null, rateLimited: false };
+    } catch {
+        const fallback = await fetchFallbackData();
+        const match = fallback?.repos?.find(r => r.name === repoName) || null;
+        return { repo: match, rateLimited: true };
+    }
+}
+
 async function fetchRepoScreenshots(branch) {
-    const treeUrl = `https://api.github.com/repos/${githubUsername}/${encodeURIComponent(repoName)}/git/trees/${encodeURIComponent(branch)}?recursive=1`;
-    const treeRes = await fetch(treeUrl);
-    if (!treeRes.ok) {
-        return [];
+    const cacheKey = `gh_screenshots_${githubUsername}_${repoName}_${branch}`;
+    const cached = readCache(cacheKey);
+    if (Array.isArray(cached)) {
+        return { urls: cached, rateLimited: false };
     }
 
-    const treeData = await treeRes.json();
-    if (!Array.isArray(treeData.tree)) {
-        return [];
-    }
+    try {
+        const treeUrl = `https://api.github.com/repos/${githubUsername}/${encodeURIComponent(repoName)}/git/trees/${encodeURIComponent(branch)}?recursive=1`;
+        const treeRes = await fetch(treeUrl);
 
-    return treeData.tree
-        .filter(item =>
-            item.type === 'blob' &&
-            SCREENSHOT_DIR_REGEX.test(item.path) &&
-            IMAGE_EXT_REGEX.test(item.path)
-        )
-        .sort((a, b) => a.path.localeCompare(b.path))
-        .map(item => buildRawUrl(branch, item.path));
+        if (treeRes.ok) {
+            const treeData = await treeRes.json();
+            const urls = (Array.isArray(treeData.tree) ? treeData.tree : [])
+                .filter(item =>
+                    item.type === 'blob' &&
+                    SCREENSHOT_DIR_REGEX.test(item.path) &&
+                    IMAGE_EXT_REGEX.test(item.path)
+                )
+                .sort((a, b) => a.path.localeCompare(b.path))
+                .map(item => buildRawUrl(branch, item.path));
+
+            writeCache(cacheKey, urls);
+            return { urls, rateLimited: false };
+        }
+
+        const isRateLimit = treeRes.status === 403 || treeRes.status === 429;
+        if (isRateLimit) {
+            const fallback = await fetchFallbackData();
+            if (fallback?.screenshots && Object.prototype.hasOwnProperty.call(fallback.screenshots, repoName)) {
+                return {
+                    urls: fallback.screenshots[repoName].map(path => buildRawUrl(branch, path)),
+                    rateLimited: false
+                };
+            }
+            const isKnownRepo = fallback?.repos?.some(r => r.name === repoName);
+            return { urls: [], rateLimited: !isKnownRepo };
+        }
+
+        return { urls: [], rateLimited: false };
+    } catch {
+        const fallback = await fetchFallbackData();
+        if (fallback?.screenshots && Object.prototype.hasOwnProperty.call(fallback.screenshots, repoName)) {
+            return {
+                urls: fallback.screenshots[repoName].map(path => buildRawUrl(branch, path)),
+                rateLimited: false
+            };
+        }
+        return { urls: [], rateLimited: true };
+    }
 }
 
 async function loadProjectDetails() {
@@ -56,17 +158,20 @@ async function loadProjectDetails() {
 
     try {
         // 1. Recupera i dettagli del repository
-        const repoRes = await fetch(`https://api.github.com/repos/${githubUsername}/${encodeURIComponent(repoName)}`);
-        if (!repoRes.ok) {
-            document.getElementById('repo-title').textContent = "Progetto non trovato";
-            showNoImages();
+        const { repo, rateLimited: repoRateLimited } = await fetchRepoMetadata();
+        if (!repo) {
+            document.getElementById('repo-title').textContent = repoRateLimited
+                ? "Limite API GitHub raggiunto"
+                : "Progetto non trovato";
+            showNoImages(repoRateLimited
+                ? "Limite richieste API GitHub raggiunto. Riprova tra qualche minuto."
+                : "Nessuna immagine trovata per questo progetto.");
             return;
         }
-        const repo = await repoRes.json();
 
         document.getElementById('repo-title').textContent = repo.name;
         document.getElementById('repo-desc').textContent = repo.description || "Nessuna descrizione.";
-        
+
         const linksContainer = document.getElementById('repo-links');
         linksContainer.innerHTML = `<a href="${repo.html_url}" target="_blank" class="btn">Vedi Codice su GitHub</a>`;
         if (repo.homepage) {
@@ -74,10 +179,15 @@ async function loadProjectDetails() {
         }
 
         // 2. Controlla se esiste una cartella screenshots/schreenshots nel repository e recupera le immagini
-        images = repo.default_branch ? await fetchRepoScreenshots(repo.default_branch) : [];
+        const { urls, rateLimited: treeRateLimited } = repo.default_branch
+            ? await fetchRepoScreenshots(repo.default_branch)
+            : { urls: [], rateLimited: false };
 
+        images = urls;
         if (images.length > 0) {
             setupCarousel();
+        } else if (treeRateLimited) {
+            showNoImages("Limite richieste API GitHub raggiunto. Riprova tra qualche minuto.");
         } else {
             showNoImages();
         }
