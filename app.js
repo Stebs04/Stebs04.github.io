@@ -9,8 +9,8 @@ const hiddenRepos = [
 ];
 
 const hiddenReposSet = new Set(hiddenRepos.map(name => name.toLowerCase()));
-const REPOS_CACHE_KEY = `gh_repos_${githubUsername}`;
-const CACHE_TTL_MS = 10 * 60 * 1000;
+const REPOS_CACHE_KEY = `gh_repos_v3_${githubUsername}`;
+const CACHE_TTL_MS = 2 * 60 * 1000;
 
 function readCachedRepos() {
     try {

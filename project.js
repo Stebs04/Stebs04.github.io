@@ -4,7 +4,7 @@ const githubUsername = 'Stebs04';
 // Cartelle supportate per gli screenshot (a qualsiasi profondità nel repository)
 const SCREENSHOT_DIR_REGEX = /(?:^|\/)(?:sc[h]?reenshots?|portfolio-images)\//i;
 const IMAGE_EXT_REGEX = /\.(?:jpg|jpeg|png|gif|webp)$/i;
-const CACHE_TTL_MS = 10 * 60 * 1000;
+const CACHE_TTL_MS = 2 * 60 * 1000;
 
 // Legge il nome del repository dall'URL (es. ?repo=mio-progetto)
 const urlParams = new URLSearchParams(window.location.search);
@@ -78,13 +78,13 @@ async function fetchFallbackData() {
 }
 
 async function fetchRepoMetadata() {
-    const cachedRepos = readCache(`gh_repos_${githubUsername}`);
+    const cachedRepos = readCache(`gh_repos_v3_${githubUsername}`);
     if (Array.isArray(cachedRepos)) {
         const match = cachedRepos.find(r => r.name === repoName);
         if (match) return { repo: match, rateLimited: false };
     }
 
-    const cachedSingle = readCache(`gh_repo_${githubUsername}_${repoName}`);
+    const cachedSingle = readCache(`gh_repo_v3_${githubUsername}_${repoName}`);
     if (cachedSingle) {
         return { repo: cachedSingle, rateLimited: false };
     }
@@ -93,7 +93,7 @@ async function fetchRepoMetadata() {
         const repoRes = await fetch(`https://api.github.com/repos/${githubUsername}/${encodeURIComponent(repoName)}`);
         if (repoRes.ok) {
             const repo = await repoRes.json();
-            writeCache(`gh_repo_${githubUsername}_${repoName}`, repo);
+            writeCache(`gh_repo_v3_${githubUsername}_${repoName}`, repo);
             return { repo, rateLimited: false };
         }
 
@@ -112,7 +112,7 @@ async function fetchRepoMetadata() {
 }
 
 async function fetchRepoScreenshots(branch) {
-    const cacheKey = `gh_screenshots_v2_${githubUsername}_${repoName}_${branch}`;
+    const cacheKey = `gh_screenshots_v3_${githubUsername}_${repoName}_${branch}`;
     const cached = readCache(cacheKey);
     if (Array.isArray(cached)) {
         return { items: cached, rateLimited: false };
@@ -237,6 +237,199 @@ function renderActionLinks(repo) {
     }
 }
 
+function escapeHtml(text) {
+    return text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function resolveRepoAssetUrl(rawUrl, branch, isImage) {
+    const trimmed = rawUrl.trim();
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    if (/^(?:javascript|data):/i.test(trimmed)) return '#';
+    const cleaned = trimmed.replace(/^\.?\//, '');
+    if (isImage) {
+        return buildRawUrl(branch, cleaned);
+    }
+    return `https://github.com/${githubUsername}/${encodeURIComponent(repoName)}/blob/${encodeURIComponent(branch)}/${cleaned}`;
+}
+
+function formatInlineMarkdown(text, branch) {
+    const codeTokens = [];
+    let processed = text.replace(/`([^`]+)`/g, (_, code) => {
+        const idx = codeTokens.length;
+        codeTokens.push(`<code>${escapeHtml(code)}</code>`);
+        return `@@CODE_${idx}@@`;
+    });
+
+    processed = escapeHtml(processed);
+
+    // Immagini [![alt](img)](link) o ![alt](img)
+    processed = processed.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, url) => {
+        const safeUrl = escapeHtml(resolveRepoAssetUrl(url, branch, true));
+        return `<img src="${safeUrl}" alt="${alt}" loading="lazy">`;
+    });
+
+    // Link [testo](url)
+    processed = processed.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => {
+        const safeUrl = escapeHtml(resolveRepoAssetUrl(url, branch, false));
+        return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+    });
+
+    // Grassetto e corsivo
+    processed = processed.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    processed = processed.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+
+    return processed.replace(/@@CODE_(\d+)@@/g, (_, idx) => codeTokens[Number(idx)] || '');
+}
+
+function renderMarkdown(md, branch) {
+    const lines = md.replace(/\r\n/g, '\n').split('\n');
+    const html = [];
+    let inCodeBlock = false;
+    let codeLines = [];
+    let listType = null;
+    let paragraphLines = [];
+
+    const flushParagraph = () => {
+        if (paragraphLines.length > 0) {
+            const joined = paragraphLines.join(' ');
+            const rendered = formatInlineMarkdown(joined, branch);
+            const isBadgesOnly = /^(\s*(?:<a [^>]*>)?<img [^>]*>(?:<\/a>)?\s*)+$/i.test(rendered);
+            html.push(isBadgesOnly ? `<div class="md-badges">${rendered}</div>` : `<p>${rendered}</p>`);
+            paragraphLines = [];
+        }
+    };
+
+    const flushList = () => {
+        if (listType) {
+            html.push(`</${listType}>`);
+            listType = null;
+        }
+    };
+
+    for (const line of lines) {
+        if (line.trim().startsWith('```')) {
+            flushParagraph();
+            flushList();
+            if (inCodeBlock) {
+                html.push(`<pre><code>${escapeHtml(codeLines.join('\n'))}</code></pre>`);
+                codeLines = [];
+                inCodeBlock = false;
+            } else {
+                inCodeBlock = true;
+            }
+            continue;
+        }
+
+        if (inCodeBlock) {
+            codeLines.push(line);
+            continue;
+        }
+
+        const trimmed = line.trim();
+        if (!trimmed) {
+            flushParagraph();
+            flushList();
+            continue;
+        }
+
+        // Ignora commenti o tag HTML grezzi su riga singola (es. <div align="center">)
+        if (/^<[^>]+>$/.test(trimmed)) {
+            continue;
+        }
+
+        if (/^(-{3,}|\*{3,})$/.test(trimmed)) {
+            flushParagraph();
+            flushList();
+            html.push('<hr>');
+            continue;
+        }
+
+        const headingMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+        if (headingMatch) {
+            flushParagraph();
+            flushList();
+            const level = headingMatch[1].length;
+            html.push(`<h${level}>${formatInlineMarkdown(headingMatch[2], branch)}</h${level}>`);
+            continue;
+        }
+
+        const quoteMatch = trimmed.match(/^>\s?(.*)$/);
+        if (quoteMatch) {
+            flushParagraph();
+            flushList();
+            html.push(`<blockquote>${formatInlineMarkdown(quoteMatch[1], branch)}</blockquote>`);
+            continue;
+        }
+
+        const ulMatch = trimmed.match(/^[-*+]\s+(.+)$/);
+        if (ulMatch) {
+            flushParagraph();
+            if (listType !== 'ul') {
+                flushList();
+                listType = 'ul';
+                html.push('<ul>');
+            }
+            html.push(`<li>${formatInlineMarkdown(ulMatch[1], branch)}</li>`);
+            continue;
+        }
+
+        const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
+        if (olMatch) {
+            flushParagraph();
+            if (listType !== 'ol') {
+                flushList();
+                listType = 'ol';
+                html.push('<ol>');
+            }
+            html.push(`<li>${formatInlineMarkdown(olMatch[1], branch)}</li>`);
+            continue;
+        }
+
+        flushList();
+        paragraphLines.push(trimmed);
+    }
+
+    flushParagraph();
+    flushList();
+    if (inCodeBlock && codeLines.length > 0) {
+        html.push(`<pre><code>${escapeHtml(codeLines.join('\n'))}</code></pre>`);
+    }
+
+    return html.join('\n');
+}
+
+function extractReadmeSummary(md) {
+    const lines = md.replace(/\r\n/g, '\n').split('\n');
+    for (const line of lines) {
+        const t = line.trim();
+        if (!t || /^(#|!\[|<|```|>|[-*_]{3,}|\*\*Team|\*\*Autore)/i.test(t)) continue;
+        const clean = t
+            .replace(/!\[[^\]]*\]\([^)]+\)/g, '')
+            .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+            .replace(/[*_`]/g, '')
+            .trim();
+        if (clean.length >= 25) {
+            return clean.length > 220 ? `${clean.slice(0, 217)}...` : clean;
+        }
+    }
+    return '';
+}
+
+async function fetchRepoReadme(branch) {
+    try {
+        const res = await fetch(buildRawUrl(branch, 'README.md'));
+        if (!res.ok) return null;
+        return await res.text();
+    } catch {
+        return null;
+    }
+}
+
 async function loadProjectDetails() {
     if (!repoName) {
         document.getElementById('repo-title').textContent = "Progetto non trovato";
@@ -263,11 +456,26 @@ async function loadProjectDetails() {
         renderRepoMeta(repo);
         renderActionLinks(repo);
 
-        // 2. Controlla se esiste una cartella screenshots/schreenshots nel repository e recupera le immagini
-        const { items, rateLimited: treeRateLimited } = repo.default_branch
-            ? await fetchRepoScreenshots(repo.default_branch)
-            : { items: [], rateLimited: false };
+        // 2. Recupera screenshot e README.md in parallelo
+        const branch = repo.default_branch;
+        const [screenshotsRes, readmeText] = await Promise.all([
+            branch ? fetchRepoScreenshots(branch) : Promise.resolve({ items: [], rateLimited: false }),
+            branch ? fetchRepoReadme(branch) : Promise.resolve(null)
+        ]);
 
+        if (readmeText) {
+            if (!repo.description) {
+                const summary = extractReadmeSummary(readmeText);
+                if (summary) {
+                    document.getElementById('repo-desc').textContent = summary;
+                }
+            }
+            const readmeCard = document.getElementById('readme-card');
+            document.getElementById('readme-content').innerHTML = renderMarkdown(readmeText, branch);
+            readmeCard.style.display = 'block';
+        }
+
+        const { items, rateLimited: treeRateLimited } = screenshotsRes;
         images = items;
         if (images.length > 0) {
             setupCarousel();
