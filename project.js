@@ -40,17 +40,31 @@ function writeCache(key, data) {
 
 function showNoImages(message = 'Nessuna immagine trovata per questo progetto.') {
     const carousel = document.getElementById('carousel-container');
-    carousel.classList.remove('carousel-visible');
     carousel.classList.add('carousel-hidden');
     document.getElementById('carousel-img').removeAttribute('src');
-    const msgEl = document.getElementById('no-images-msg');
-    msgEl.textContent = message;
-    msgEl.style.display = 'block';
+    document.getElementById('no-images-msg').textContent = message;
+    document.getElementById('no-images-card').style.display = 'block';
 }
 
 function buildRawUrl(branch, path) {
     const encodedPath = path.split('/').map(encodeURIComponent).join('/');
     return `https://raw.githubusercontent.com/${githubUsername}/${encodeURIComponent(repoName)}/${encodeURIComponent(branch)}/${encodedPath}`;
+}
+
+function formatImageLabel(path) {
+    const clean = path
+        .replace(/^.*?(?:sc[h]?reenshots?|portfolio-images)\//i, '')
+        .replace(/\.[^.]+$/, '')
+        .replace(/[_-]+/g, ' ')
+        .replace(/\//g, ' · ');
+    return clean || 'Screenshot';
+}
+
+function mapPathsToItems(branch, paths) {
+    return paths.map(path => ({
+        url: buildRawUrl(branch, path),
+        label: formatImageLabel(path)
+    }));
 }
 
 async function fetchFallbackData() {
@@ -98,10 +112,10 @@ async function fetchRepoMetadata() {
 }
 
 async function fetchRepoScreenshots(branch) {
-    const cacheKey = `gh_screenshots_${githubUsername}_${repoName}_${branch}`;
+    const cacheKey = `gh_screenshots_v2_${githubUsername}_${repoName}_${branch}`;
     const cached = readCache(cacheKey);
     if (Array.isArray(cached)) {
-        return { urls: cached, rateLimited: false };
+        return { items: cached, rateLimited: false };
     }
 
     try {
@@ -110,17 +124,18 @@ async function fetchRepoScreenshots(branch) {
 
         if (treeRes.ok) {
             const treeData = await treeRes.json();
-            const urls = (Array.isArray(treeData.tree) ? treeData.tree : [])
+            const paths = (Array.isArray(treeData.tree) ? treeData.tree : [])
                 .filter(item =>
                     item.type === 'blob' &&
                     SCREENSHOT_DIR_REGEX.test(item.path) &&
                     IMAGE_EXT_REGEX.test(item.path)
                 )
-                .sort((a, b) => a.path.localeCompare(b.path))
-                .map(item => buildRawUrl(branch, item.path));
+                .map(item => item.path)
+                .sort((a, b) => a.localeCompare(b));
 
-            writeCache(cacheKey, urls);
-            return { urls, rateLimited: false };
+            const items = mapPathsToItems(branch, paths);
+            writeCache(cacheKey, items);
+            return { items, rateLimited: false };
         }
 
         const isRateLimit = treeRes.status === 403 || treeRes.status === 429;
@@ -128,24 +143,97 @@ async function fetchRepoScreenshots(branch) {
             const fallback = await fetchFallbackData();
             if (fallback?.screenshots && Object.prototype.hasOwnProperty.call(fallback.screenshots, repoName)) {
                 return {
-                    urls: fallback.screenshots[repoName].map(path => buildRawUrl(branch, path)),
+                    items: mapPathsToItems(branch, fallback.screenshots[repoName]),
                     rateLimited: false
                 };
             }
             const isKnownRepo = fallback?.repos?.some(r => r.name === repoName);
-            return { urls: [], rateLimited: !isKnownRepo };
+            return { items: [], rateLimited: !isKnownRepo };
         }
 
-        return { urls: [], rateLimited: false };
+        return { items: [], rateLimited: false };
     } catch {
         const fallback = await fetchFallbackData();
         if (fallback?.screenshots && Object.prototype.hasOwnProperty.call(fallback.screenshots, repoName)) {
             return {
-                urls: fallback.screenshots[repoName].map(path => buildRawUrl(branch, path)),
+                items: mapPathsToItems(branch, fallback.screenshots[repoName]),
                 rateLimited: false
             };
         }
-        return { urls: [], rateLimited: true };
+        return { items: [], rateLimited: true };
+    }
+}
+
+function renderRepoMeta(repo) {
+    const metaEl = document.getElementById('repo-meta');
+    metaEl.innerHTML = '';
+
+    if (repo.language) {
+        const lang = document.createElement('span');
+        lang.className = 'meta-pill';
+        lang.textContent = repo.language;
+        metaEl.appendChild(lang);
+    }
+
+    if (typeof repo.stargazers_count === 'number' && repo.stargazers_count > 0) {
+        const stars = document.createElement('span');
+        stars.className = 'meta-pill meta-pill-muted';
+        stars.textContent = `★ ${repo.stargazers_count}`;
+        metaEl.appendChild(stars);
+    }
+
+    if (repo.default_branch) {
+        const branch = document.createElement('span');
+        branch.className = 'meta-pill meta-pill-muted';
+        branch.textContent = `Branch: ${repo.default_branch}`;
+        metaEl.appendChild(branch);
+    }
+
+    if (repo.updated_at) {
+        const updated = document.createElement('span');
+        updated.className = 'meta-pill meta-pill-muted';
+        const formatted = new Date(repo.updated_at).toLocaleDateString('it-IT', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+        });
+        updated.textContent = `Aggiornato: ${formatted}`;
+        metaEl.appendChild(updated);
+    }
+}
+
+function renderActionLinks(repo) {
+    const linksContainer = document.getElementById('repo-links');
+    linksContainer.innerHTML = '';
+
+    const githubBtn = document.createElement('a');
+    githubBtn.href = repo.html_url;
+    githubBtn.target = '_blank';
+    githubBtn.rel = 'noopener noreferrer';
+    githubBtn.className = 'btn';
+    githubBtn.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+        </svg>
+        <span>Vedi Codice su GitHub</span>
+    `;
+    linksContainer.appendChild(githubBtn);
+
+    if (repo.homepage) {
+        const liveBtn = document.createElement('a');
+        liveBtn.href = repo.homepage;
+        liveBtn.target = '_blank';
+        liveBtn.rel = 'noopener noreferrer';
+        liveBtn.className = 'btn btn-secondary';
+        liveBtn.innerHTML = `
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+            <span>Sito Live</span>
+        `;
+        linksContainer.appendChild(liveBtn);
     }
 }
 
@@ -169,21 +257,18 @@ async function loadProjectDetails() {
             return;
         }
 
+        document.title = `${repo.name} | Stefano Bellan`;
         document.getElementById('repo-title').textContent = repo.name;
-        document.getElementById('repo-desc').textContent = repo.description || "Nessuna descrizione.";
-
-        const linksContainer = document.getElementById('repo-links');
-        linksContainer.innerHTML = `<a href="${repo.html_url}" target="_blank" class="btn">Vedi Codice su GitHub</a>`;
-        if (repo.homepage) {
-            linksContainer.innerHTML += `<a href="${repo.homepage}" target="_blank" class="btn" style="background: #1e293b;">Sito Live</a>`;
-        }
+        document.getElementById('repo-desc').textContent = repo.description || "Nessuna descrizione disponibile per questo repository.";
+        renderRepoMeta(repo);
+        renderActionLinks(repo);
 
         // 2. Controlla se esiste una cartella screenshots/schreenshots nel repository e recupera le immagini
-        const { urls, rateLimited: treeRateLimited } = repo.default_branch
+        const { items, rateLimited: treeRateLimited } = repo.default_branch
             ? await fetchRepoScreenshots(repo.default_branch)
-            : { urls: [], rateLimited: false };
+            : { items: [], rateLimited: false };
 
-        images = urls;
+        images = items;
         if (images.length > 0) {
             setupCarousel();
         } else if (treeRateLimited) {
@@ -197,10 +282,48 @@ async function loadProjectDetails() {
     }
 }
 
+function renderThumbnails() {
+    const thumbsContainer = document.getElementById('carousel-thumbs');
+    thumbsContainer.innerHTML = '';
+    if (images.length <= 1) return;
+
+    images.forEach((item, index) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'thumb-btn';
+        btn.setAttribute('aria-label', `Mostra immagine ${index + 1}: ${item.label}`);
+        btn.title = item.label;
+
+        const img = document.createElement('img');
+        img.src = item.url;
+        img.alt = item.label;
+        img.loading = 'lazy';
+
+        btn.appendChild(img);
+        btn.addEventListener('click', () => {
+            currentImageIndex = index;
+            updateCarousel();
+        });
+        thumbsContainer.appendChild(btn);
+    });
+}
+
+function openLightbox() {
+    if (images.length === 0) return;
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    lightboxImg.src = images[currentImageIndex].url;
+    lightboxImg.alt = images[currentImageIndex].label;
+    lightbox.classList.remove('carousel-hidden');
+}
+
+function closeLightbox() {
+    document.getElementById('lightbox').classList.add('carousel-hidden');
+}
+
 function setupCarousel() {
-    document.getElementById('no-images-msg').style.display = 'none';
+    document.getElementById('no-images-card').style.display = 'none';
     document.getElementById('carousel-container').classList.remove('carousel-hidden');
-    document.getElementById('carousel-container').classList.add('carousel-visible');
 
     const prevBtn = document.getElementById('prev-btn');
     const nextBtn = document.getElementById('next-btn');
@@ -208,23 +331,65 @@ function setupCarousel() {
     prevBtn.style.display = hasMultiple ? '' : 'none';
     nextBtn.style.display = hasMultiple ? '' : 'none';
 
+    renderThumbnails();
     updateCarousel();
 
-    prevBtn.addEventListener('click', () => {
+    const goPrev = () => {
         currentImageIndex = (currentImageIndex - 1 + images.length) % images.length;
         updateCarousel();
-    });
-
-    nextBtn.addEventListener('click', () => {
+    };
+    const goNext = () => {
         currentImageIndex = (currentImageIndex + 1) % images.length;
         updateCarousel();
+    };
+
+    prevBtn.addEventListener('click', goPrev);
+    nextBtn.addEventListener('click', goNext);
+
+    document.getElementById('zoom-btn').addEventListener('click', openLightbox);
+    document.getElementById('carousel-img').addEventListener('click', openLightbox);
+    document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+    document.getElementById('lightbox').addEventListener('click', (e) => {
+        if (e.target.id === 'lightbox') {
+            closeLightbox();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeLightbox();
+        } else if (hasMultiple && e.key === 'ArrowLeft') {
+            goPrev();
+        } else if (hasMultiple && e.key === 'ArrowRight') {
+            goNext();
+        }
     });
 }
 
 function updateCarousel() {
+    const current = images[currentImageIndex];
     const imgElement = document.getElementById('carousel-img');
-    imgElement.src = images[currentImageIndex];
+    imgElement.src = current.url;
+    imgElement.alt = current.label;
+
+    document.getElementById('gallery-caption').textContent = current.label;
     document.getElementById('image-counter').textContent = `Immagine ${currentImageIndex + 1} di ${images.length}`;
+
+    const lightbox = document.getElementById('lightbox');
+    if (!lightbox.classList.contains('carousel-hidden')) {
+        const lightboxImg = document.getElementById('lightbox-img');
+        lightboxImg.src = current.url;
+        lightboxImg.alt = current.label;
+    }
+
+    const thumbButtons = document.querySelectorAll('#carousel-thumbs .thumb-btn');
+    thumbButtons.forEach((btn, idx) => {
+        const isActive = idx === currentImageIndex;
+        btn.classList.toggle('active', isActive);
+        if (isActive) {
+            btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+    });
 }
 
 // Avvia tutto

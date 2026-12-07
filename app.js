@@ -35,37 +35,76 @@ async function fetchFallbackRepos() {
     return Array.isArray(data.repos) ? data.repos : [];
 }
 
+function createRepoIcon() {
+    const wrapper = document.createElement('span');
+    wrapper.className = 'card-icon';
+    wrapper.setAttribute('aria-hidden', 'true');
+    wrapper.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+        </svg>
+    `;
+    return wrapper;
+}
+
 function renderProjects(container, repos) {
     container.innerHTML = '';
 
     // Filtra i repository (escludiamo i fork, mostriamo solo i tuoi progetti originali)
     const myProjects = repos.filter(repo => !repo.fork);
 
+    const countEl = document.getElementById('projects-count');
+    if (countEl) {
+        countEl.textContent = `${myProjects.length} repository`;
+    }
+
     myProjects.forEach(repo => {
-        const card = document.createElement('div');
+        const card = document.createElement('article');
         card.className = 'project-card';
+
+        const cardTop = document.createElement('div');
+        cardTop.className = 'card-top';
 
         const title = document.createElement('h3');
         title.textContent = repo.name;
 
+        cardTop.append(title, createRepoIcon());
+
         const desc = document.createElement('p');
-        desc.textContent = repo.description || 'Nessuna descrizione disponibile.';
+        desc.textContent = repo.description || 'Esplora il codice sorgente e gli screenshot del progetto.';
 
         const tags = document.createElement('div');
         tags.className = 'tags';
         const tag = document.createElement('span');
-        tag.textContent = repo.language || 'Codice';
+        tag.textContent = repo.language || 'Repository';
         tags.appendChild(tag);
+
+        if (typeof repo.stargazers_count === 'number' && repo.stargazers_count > 0) {
+            const stars = document.createElement('span');
+            stars.className = 'meta-pill meta-pill-muted';
+            stars.textContent = `★ ${repo.stargazers_count}`;
+            tags.appendChild(stars);
+        }
 
         const links = document.createElement('div');
         links.className = 'links';
+
         const detailsLink = document.createElement('a');
         detailsLink.href = `project.html?repo=${encodeURIComponent(repo.name)}`;
         detailsLink.className = 'btn-dettagli';
         detailsLink.innerHTML = 'Scopri di più &rarr;';
-        links.appendChild(detailsLink);
 
-        card.append(title, desc, tags, links);
+        const repoUrl = repo.html_url || `https://github.com/${githubUsername}/${encodeURIComponent(repo.name)}`;
+        const extLink = document.createElement('a');
+        extLink.href = repoUrl;
+        extLink.target = '_blank';
+        extLink.rel = 'noopener noreferrer';
+        extLink.className = 'repo-ext-link';
+        extLink.textContent = 'GitHub';
+
+        links.append(detailsLink, extLink);
+        card.append(cardTop, desc, tags, links);
         container.appendChild(card);
     });
 }

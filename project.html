@@ -3,45 +3,120 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dettaglio Progetto</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Dettaglio Progetto | Stefano Bellan</title>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('portfolio_theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (saved === 'dark' || (!saved && prefersDark)) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
-    <header style="padding: 40px 20px 20px;">
+    <nav class="navbar" aria-label="Navigazione principale">
+        <div class="nav-inner">
+            <a href="index.html" class="nav-brand">
+                <span class="brand-badge">SB</span>
+                <span>Stefano Bellan</span>
+            </a>
+            <div class="nav-actions">
+                <a href="index.html" class="nav-link">Portfolio</a>
+                <a href="https://github.com/Stebs04" target="_blank" rel="noopener noreferrer" class="nav-link">GitHub</a>
+                <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Attiva tema scuro" aria-pressed="false">
+                    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <span class="theme-label">Scuro</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <header class="project-hero">
         <a href="index.html" class="back-link">&larr; Torna al Portfolio</a>
-        <h1 id="repo-title">Caricamento...</h1>
-        <p id="repo-desc"></p>
-        <div id="repo-links" class="links" style="justify-content: center; margin-top: 20px;"></div>
+        <div class="project-header-card">
+            <h1 id="repo-title">Caricamento...</h1>
+            <div id="repo-meta" class="repo-meta"></div>
+            <p id="repo-desc"></p>
+            <div id="repo-links" class="action-buttons"></div>
+        </div>
     </header>
 
-    <main>
-        <!-- Carosello Immagini -->
-        <div id="carousel-container" class="carousel-hidden">
-            <button id="prev-btn" class="carousel-btn">&lt;</button>
-            <div class="carousel-image-wrapper">
-                <img id="carousel-img" src="" alt="Immagine Progetto">
+    <main class="project-main">
+        <!-- Carosello / Galleria Immagini -->
+        <section id="carousel-container" class="gallery-card carousel-hidden" aria-label="Galleria screenshot progetto">
+            <div class="gallery-toolbar">
+                <span id="gallery-caption" class="gallery-caption">Screenshot</span>
+                <div class="gallery-toolbar-right">
+                    <span id="image-counter" class="image-counter"></span>
+                    <button id="zoom-btn" class="icon-btn" type="button" title="Ingrandisci immagine" aria-label="Ingrandisci immagine">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="15 3 21 3 21 9"></polyline>
+                            <polyline points="9 21 3 21 3 15"></polyline>
+                            <line x1="21" y1="3" x2="14" y2="10"></line>
+                            <line x1="3" y1="21" x2="10" y2="14"></line>
+                        </svg>
+                    </button>
+                </div>
             </div>
-            <button id="next-btn" class="carousel-btn">&gt;</button>
-            <p id="image-counter" style="text-align: center; margin-top: 10px; color: var(--text-muted);"></p>
+
+            <div class="carousel-stage">
+                <button id="prev-btn" class="carousel-btn carousel-btn-prev" type="button" aria-label="Immagine precedente">&lsaquo;</button>
+                <div class="carousel-image-wrapper">
+                    <img id="carousel-img" alt="Immagine Progetto">
+                </div>
+                <button id="next-btn" class="carousel-btn carousel-btn-next" type="button" aria-label="Immagine successiva">&rsaquo;</button>
+            </div>
+
+            <div id="carousel-thumbs" class="carousel-thumbs"></div>
+        </section>
+
+        <div id="no-images-card" class="empty-state-card" style="display: none;">
+            <div class="empty-state-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+            </div>
+            <p id="no-images-msg">Nessuna immagine trovata per questo progetto.</p>
         </div>
-        <p id="no-images-msg" style="text-align: center; color: var(--text-muted); display: none;">
-            Nessuna immagine trovata per questo progetto.
-        </p>
     </main>
 
-    <script src="project.js?v=2"></script>
+    <!-- Lightbox fullscreen -->
+    <div id="lightbox" class="lightbox carousel-hidden" role="dialog" aria-modal="true" aria-label="Anteprima immagine a schermo intero">
+        <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Chiudi anteprima">&times;</button>
+        <img id="lightbox-img" alt="Anteprima ingrandita">
+    </div>
 
-   <!-- INIZIO FOOTER -->
+    <!-- INIZIO FOOTER -->
     <footer>
         <div class="social-links">
-            <!-- Sostituisci i link con i tuoi veri URL -->
-            <a href="https://github.com/Stebs04" target="_blank">GitHub</a>
-            <a href="https://www.linkedin.com/in/stefano-bellan-3aa208272" target="_blank">LinkedIn</a>
-            <a href="https://www.instagram.com/IL_TUO_PROFILO" target="_blank">Instagram</a>
+            <a href="https://github.com/Stebs04" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://www.linkedin.com/in/stefano-bellan-3aa208272" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a href="https://www.instagram.com/IL_TUO_PROFILO" target="_blank" rel="noopener noreferrer">Instagram</a>
         </div>
-        <p>&copy; 2026 Il mio Portfolio. Tutti i diritti riservati.</p>
+        <p>&copy; 2026 Stefano Bellan. Tutti i diritti riservati.</p>
     </footer>
     <!-- FINE FOOTER -->
 
+    <script src="theme.js?v=3"></script>
+    <script src="project.js?v=3"></script>
 </body>
 </html>
