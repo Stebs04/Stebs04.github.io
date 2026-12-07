@@ -1,5 +1,14 @@
 // INSERISCI QUI IL TUO USERNAME GITHUB
 const githubUsername = 'Stebs04';
+
+// Inserisci qui i nomi dei repository che vuoi NASCONDERE dal portfolio
+// (esempio: il repository del portfolio stesso o quello del profilo GitHub)
+const hiddenRepos = [
+    'Stebs04.github.io',
+    'Stebs04'
+];
+
+const hiddenReposSet = new Set(hiddenRepos.map(name => name.toLowerCase()));
 const REPOS_CACHE_KEY = `gh_repos_${githubUsername}`;
 const CACHE_TTL_MS = 10 * 60 * 1000;
 
@@ -51,8 +60,10 @@ function createRepoIcon() {
 function renderProjects(container, repos) {
     container.innerHTML = '';
 
-    // Filtra i repository (escludiamo i fork, mostriamo solo i tuoi progetti originali)
-    const myProjects = repos.filter(repo => !repo.fork);
+    // Filtra i repository: esclude i fork e quelli inseriti in hiddenRepos
+    const myProjects = repos.filter(
+        repo => !repo.fork && !hiddenReposSet.has(repo.name.toLowerCase())
+    );
 
     const countEl = document.getElementById('projects-count');
     if (countEl) {
