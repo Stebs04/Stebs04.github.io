@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stefano Bellan | Portfolio</title>
+    <meta name="description" content="Portfolio professionale di Stefano Bellan, Junior Full Stack Developer laureato in Informatica (UPO Vercelli). Sviluppo backend PHP/CodeIgniter 4, Python/FastAPI, Java, API REST, sicurezza applicativa e architetture AI.">
+    <title>Stefano Bellan | Junior Full Stack Developer</title>
     <script>
         (function () {
             try {
@@ -15,18 +16,26 @@
             } catch (e) {}
         })();
     </script>
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
     <nav class="navbar" aria-label="Navigazione principale">
         <div class="nav-inner">
             <a href="index.html" class="nav-brand">
-                <span class="brand-badge">SB</span>
-                <span>Stefano Bellan</span>
+                <span class="brand-badge" aria-hidden="true">SB</span>
+                <span class="brand-text">Stefano Bellan</span>
             </a>
+
+            <div class="nav-links" id="nav-links">
+                <a href="#esperienza" class="nav-link">Esperienza</a>
+                <a href="#progetti-evidenza" class="nav-link">Progetti</a>
+                <a href="#altri-progetti" class="nav-link">Altri progetti</a>
+                <a href="#competenze" class="nav-link">Competenze</a>
+                <a href="#formazione" class="nav-link">Formazione</a>
+                <a href="#contatti" class="nav-link">Contatti</a>
+            </div>
+
             <div class="nav-actions">
-                <a href="#progetti" class="nav-link">Progetti</a>
-                <a href="https://github.com/Stebs04" target="_blank" rel="noopener noreferrer" class="nav-link">GitHub</a>
                 <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Attiva tema scuro" aria-pressed="false">
                     <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
@@ -44,61 +53,179 @@
                     </svg>
                     <span class="theme-label">Scuro</span>
                 </button>
+                <button id="nav-menu-toggle" class="nav-menu-toggle" type="button" aria-label="Apri menu di navigazione" aria-expanded="false" aria-controls="mobile-nav">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
             </div>
+        </div>
+        <div id="mobile-nav" class="mobile-nav" hidden>
+            <a href="#esperienza" class="mobile-nav-link">Esperienza</a>
+            <a href="#progetti-evidenza" class="mobile-nav-link">Progetti in evidenza</a>
+            <a href="#altri-progetti" class="mobile-nav-link">Altri progetti</a>
+            <a href="#competenze" class="mobile-nav-link">Competenze</a>
+            <a href="#formazione" class="mobile-nav-link">Formazione</a>
+            <a href="#contatti" class="mobile-nav-link">Contatti</a>
         </div>
     </nav>
 
-    <header class="hero">
-        <div class="hero-badge">
-            <span class="hero-dot"></span>
-            <span>Software Developer &middot; Portfolio</span>
-        </div>
-        <h1>Ciao, sono Stefano</h1>
-        <p class="hero-subtitle">Sviluppatore | Appassionato di Tech. Qui trovi i miei progetti software, le architetture e gli screenshot direttamente da GitHub.</p>
-        <!-- Bottoni per scaricare il CV (Italiano e Inglese) -->
-        <div class="cv-buttons">
-            <a href="assets/il-mio-cv.pdf" target="_blank" rel="noopener noreferrer" class="btn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                    <polyline points="7 10 12 15 17 10"></polyline>
-                    <line x1="12" y1="15" x2="12" y2="3"></line>
-                </svg>
-                <span>Scarica CV (IT)</span>
-            </a>
-            <a href="assets/cv-en.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                    <polyline points="7 10 12 15 17 10"></polyline>
-                    <line x1="12" y1="15" x2="12" y2="3"></line>
-                </svg>
-                <span>Download CV (EN)</span>
-            </a>
+    <header class="hero" id="presentazione">
+        <div class="hero-inner">
+            <div class="hero-badge">
+                <span class="hero-dot" aria-hidden="true"></span>
+                <span>Laurea in Informatica &middot; UPO Vercelli</span>
+            </div>
+            <h1 id="hero-name">Stefano Bellan</h1>
+            <p id="hero-role" class="hero-role">Junior Full Stack Developer | Backend &amp; Web Applications</p>
+            <p id="hero-summary" class="hero-subtitle">
+                Sono laureato in Informatica presso l'Università del Piemonte Orientale (UPO) e mi occupo dello sviluppo di applicazioni web e software gestionali. Ho maturato esperienza nello sviluppo, refactoring e messa in sicurezza di applicazioni backend con PHP e CodeIgniter 4, oltre a realizzare progetti con Python/FastAPI e Java. Mi interessano le architetture software, le API REST, la sicurezza applicativa e lo sviluppo di soluzioni tecnologiche affidabili.
+            </p>
+
+            <div class="hero-actions">
+                <a id="cv-it-btn" href="assets/il-mio-cv.pdf" download="Stefano-Bellan-CV-IT.pdf" class="btn btn-primary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>Scarica CV Italiano</span>
+                </a>
+                <a id="cv-en-btn" href="assets/cv-en.pdf" download="Stefano-Bellan-CV-EN.pdf" class="btn btn-secondary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>Download CV English</span>
+                </a>
+                <a href="#progetti-evidenza" class="btn btn-outline">
+                    <span>Visualizza progetti</span>
+                </a>
+                <a href="#contatti" class="btn btn-ghost">
+                    <span>Contattami</span>
+                </a>
+            </div>
+
+            <div class="hero-links" aria-label="Collegamenti rapidi">
+                <a id="hero-github-link" href="https://github.com/Stebs04" target="_blank" rel="noopener noreferrer" class="hero-social-link">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+                    </svg>
+                    <span>GitHub</span>
+                </a>
+                <a id="hero-linkedin-link" href="https://www.linkedin.com/in/stefano-bellan-3aa208272" target="_blank" rel="noopener noreferrer" class="hero-social-link">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+                    </svg>
+                    <span>LinkedIn</span>
+                </a>
+                <a id="hero-email-link" href="mailto:stefanobellan94@gmail.com" class="hero-social-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                    </svg>
+                    <span>stefanobellan94@gmail.com</span>
+                </a>
+            </div>
         </div>
     </header>
 
-    <main id="progetti">
-        <div class="section-header">
-            <h2>I miei Progetti GitHub</h2>
-            <span id="projects-count" class="section-count"></span>
-        </div>
-        <!-- Qui JavaScript inietterà in automatico i tuoi progetti -->
-        <div id="projects-container" class="grid">
-            <p>Caricamento progetti in corso...</p>
-        </div>
+    <main>
+        <!-- ESPERIENZA PROFESSIONALE -->
+        <section id="esperienza" class="portfolio-section" aria-labelledby="heading-esperienza">
+            <div class="section-header">
+                <div>
+                    <p class="section-kicker">Percorso lavorativo</p>
+                    <h2 id="heading-esperienza">Esperienza professionale</h2>
+                </div>
+                <span class="section-count">Stage e attività su applicazioni web e gestionali</span>
+            </div>
+            <div id="experience-container" class="timeline"></div>
+        </section>
+
+        <!-- PROGETTI IN EVIDENZA -->
+        <section id="progetti-evidenza" class="portfolio-section" aria-labelledby="heading-progetti-evidenza">
+            <div class="section-header">
+                <div>
+                    <p class="section-kicker">Selezione principale</p>
+                    <h2 id="heading-progetti-evidenza">Progetti in evidenza</h2>
+                </div>
+                <span class="section-count">Architetture distribuite, microservizi e sistemi AI</span>
+            </div>
+            <div id="featured-projects-container" class="featured-grid"></div>
+        </section>
+
+        <!-- ALTRI PROGETTI -->
+        <section id="altri-progetti" class="portfolio-section" aria-labelledby="heading-altri-progetti">
+            <div class="section-header">
+                <div>
+                    <p class="section-kicker">Repository GitHub pubblici</p>
+                    <h2 id="heading-altri-progetti">Altri progetti</h2>
+                </div>
+                <span id="projects-count" class="section-count">Caricamento...</span>
+            </div>
+            <div id="projects-container" class="grid">
+                <p class="loading-msg">Caricamento repository GitHub in corso...</p>
+            </div>
+        </section>
+
+        <!-- COMPETENZE TECNICHE -->
+        <section id="competenze" class="portfolio-section" aria-labelledby="heading-competenze">
+            <div class="section-header">
+                <div>
+                    <p class="section-kicker">Stack tecnologico</p>
+                    <h2 id="heading-competenze">Competenze tecniche</h2>
+                </div>
+                <span class="section-count">Tecnologie, architetture e pratiche applicate</span>
+            </div>
+            <div id="skills-container" class="skills-grid"></div>
+        </section>
+
+        <!-- FORMAZIONE -->
+        <section id="formazione" class="portfolio-section" aria-labelledby="heading-formazione">
+            <div class="section-header">
+                <div>
+                    <p class="section-kicker">Percorso accademico</p>
+                    <h2 id="heading-formazione">Formazione</h2>
+                </div>
+            </div>
+            <div id="education-container" class="education-wrapper"></div>
+        </section>
+
+        <!-- CONTATTI -->
+        <section id="contatti" class="portfolio-section" aria-labelledby="heading-contatti">
+            <div class="section-header">
+                <div>
+                    <p class="section-kicker">Recapiti diretti</p>
+                    <h2 id="heading-contatti">Contatti</h2>
+                </div>
+            </div>
+            <div id="contacts-container" class="contacts-wrapper"></div>
+        </section>
     </main>
 
-    <!-- INIZIO FOOTER -->
-    <footer>
-        <div class="social-links">
-            <a href="https://github.com/Stebs04" target="_blank" rel="noopener noreferrer">GitHub</a>
-            <a href="https://www.linkedin.com/in/stefano-bellan-3aa208272" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-            <a href="https://www.instagram.com/IL_TUO_PROFILO" target="_blank" rel="noopener noreferrer">Instagram</a>
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-identity">
+                <strong>Stefano Bellan</strong>
+                <span>Junior Full Stack Developer | Backend &amp; Web Applications</span>
+            </div>
+            <div class="social-links">
+                <a href="mailto:stefanobellan94@gmail.com">Email</a>
+                <a href="https://github.com/Stebs04" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/in/stefano-bellan-3aa208272" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </div>
         </div>
-        <p>&copy; 2026 Stefano Bellan. Tutti i diritti riservati.</p>
+        <p class="footer-copy">&copy; 2026 Stefano Bellan. Tutti i diritti riservati.</p>
     </footer>
-    <!-- FINE FOOTER -->
 
-    <script src="theme.js?v=4"></script>
-    <script src="app.js?v=5"></script>
+    <script src="theme.js?v=5"></script>
+    <script src="js/profile-data.js?v=1"></script>
+    <script src="js/projects-config.js?v=1"></script>
+    <script src="js/github-api.js?v=1"></script>
+    <script src="app.js?v=6"></script>
 </body>
 </html>

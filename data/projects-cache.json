@@ -6,71 +6,26 @@
       "html_url": "https://github.com/Stebs04/BitPub",
       "description": "Piattaforma IoT a microservizi con architettura Cloud-Edge (Java, Spring Boot, MQTT) per giochi da pub connessi: elaborazione eventi da sensori, matchmaking, tornei, statistiche e classifiche in tempo reale.",
       "language": "Java",
-      "homepage": null
+      "homepage": null,
+      "updated_at": "2026-12-07T18:55:39Z"
     },
     {
       "name": "RepEats",
       "default_branch": "main",
       "html_url": "https://github.com/Stebs04/RepEats",
       "description": "Web app AI multi-agente (Python, RAG, LanceDB) con Nutrizionista e Fitness Coach personali: monitoraggio macro, scanner alimentare barcode e vision con OpenFoodFacts, ricerca ricette e schede di allenamento personalizzate.",
-      "language": "HTML",
-      "homepage": null
+      "language": "Python",
+      "homepage": null,
+      "updated_at": "2026-12-07T19:25:34Z"
     },
     {
       "name": "Vovio",
       "default_branch": "main",
       "html_url": "https://github.com/Stebs04/Vovio",
-      "description": "🎬 Pipeline automatizzata basata su AI per trascrizione, traduzione isocrona e doppiaggio video con clonazione vocale.",
+      "description": "Pipeline automatizzata basata su AI per trascrizione, traduzione isocrona e doppiaggio video con clonazione vocale.",
       "language": "Python",
-      "homepage": null
-    },
-    {
-      "name": "TicketFlow",
-      "default_branch": "main",
-      "html_url": "https://github.com/Stebs04/TicketFlow",
-      "description": "Piattaforma desktop per la gestione di cinema multisala sviluppata in JavaFX. Include prenotazione visiva dei posti, algoritmo anti-sovrapposizione spettacoli e biglietteria digitale con QR code.",
-      "language": "Java",
-      "homepage": null
-    },
-    {
-      "name": "funshop-ecommerce",
-      "default_branch": "main",
-      "html_url": "https://github.com/Stebs04/funshop-ecommerce",
-      "description": "Progetto di e-commerce per il corso di Metodologie di programmazione web",
-      "language": "EJS",
-      "homepage": null
-    },
-    {
-      "name": "JavaCompiler",
-      "default_branch": "main",
-      "html_url": "https://github.com/Stebs04/JavaCompiler",
-      "description": "Progetto per il corso di Fondamenti di Linguaggi e Traduttori. Compilatore Java che implementa l'intera pipeline di traduzione verso il linguaggio dc.",
-      "language": "Java",
-      "homepage": null
-    },
-    {
-      "name": "pdf-quiz-gen",
-      "default_branch": "main",
-      "html_url": "https://github.com/Stebs04/pdf-quiz-gen",
-      "description": null,
-      "language": "Python",
-      "homepage": null
-    },
-    {
-      "name": "UPO-bacheca-java",
-      "default_branch": "main",
-      "html_url": "https://github.com/Stebs04/UPO-bacheca-java",
-      "description": null,
-      "language": "Java",
-      "homepage": null
-    },
-    {
-      "name": "smart-expense-tracker",
-      "default_branch": "Main",
-      "html_url": "https://github.com/Stebs04/smart-expense-tracker",
-      "description": null,
-      "language": "Java",
-      "homepage": null
+      "homepage": null,
+      "updated_at": "2026-04-09T11:07:29Z"
     },
     {
       "name": "KodFlix",
@@ -78,15 +33,73 @@
       "html_url": "https://github.com/Stebs04/KodFlix",
       "description": null,
       "language": "Python",
-      "homepage": null
+      "homepage": null,
+      "updated_at": "2026-09-25T17:01:34Z"
+    },
+    {
+      "name": "TicketFlow",
+      "default_branch": "main",
+      "html_url": "https://github.com/Stebs04/TicketFlow",
+      "description": "Piattaforma desktop per la gestione di cinema multisala sviluppata in JavaFX. Include prenotazione visiva dei posti, algoritmo anti-sovrapposizione spettacoli e biglietteria digitale con QR code.",
+      "language": "Java",
+      "homepage": null,
+      "updated_at": "2026-03-01T22:02:44Z"
+    },
+    {
+      "name": "JavaCompiler",
+      "default_branch": "main",
+      "html_url": "https://github.com/Stebs04/JavaCompiler",
+      "description": "Progetto per il corso di Fondamenti di Linguaggi e Traduttori. Compilatore Java che implementa l'intera pipeline di traduzione verso il linguaggio dc.",
+      "language": "Java",
+      "homepage": null,
+      "updated_at": "2026-02-13T14:01:07Z"
+    },
+    {
+      "name": "smart-expense-tracker",
+      "default_branch": "Main",
+      "html_url": "https://github.com/Stebs04/smart-expense-tracker",
+      "description": null,
+      "language": "Java",
+      "homepage": null,
+      "updated_at": "2026-01-23T17:50:23Z"
+    },
+    {
+      "name": "pdf-quiz-gen",
+      "default_branch": "main",
+      "html_url": "https://github.com/Stebs04/pdf-quiz-gen",
+      "description": null,
+      "readme_summary": "Trasforma i tuoi appunti, slide o libri (PDF e Immagini) in simulazioni d'esame interattive con un click. Basato sul modello Gemini 3.0 Flash di Google, legge testo, grafici, tabelle e formule tramite visione multimodale.",
+      "language": "Python",
+      "homepage": null,
+      "updated_at": "2026-01-13T08:54:00Z"
+    },
+    {
+      "name": "funshop-ecommerce",
+      "default_branch": "main",
+      "html_url": "https://github.com/Stebs04/funshop-ecommerce",
+      "description": "Progetto di e-commerce per il corso di Metodologie di programmazione web",
+      "language": "EJS",
+      "homepage": null,
+      "updated_at": "2025-11-17T15:34:38Z"
+    },
+    {
+      "name": "UPO-bacheca-java",
+      "default_branch": "main",
+      "html_url": "https://github.com/Stebs04/UPO-bacheca-java",
+      "description": null,
+      "readme_summary": "Applicazione desktop Java che implementa una bacheca di annunci online per il corso di Paradigmi di Programmazione, basata su architettura MVC, doppia interfaccia CLI/Swing e suite di test JUnit 5.",
+      "language": "Java",
+      "homepage": null,
+      "updated_at": "2025-10-20T14:37:43Z"
     },
     {
       "name": "Stebs04.github.io",
       "default_branch": "main",
       "html_url": "https://github.com/Stebs04/Stebs04.github.io",
       "description": null,
-      "language": "CSS",
-      "homepage": null
+      "language": "JavaScript",
+      "homepage": null,
+      "updated_at": "2026-12-07T19:37:50Z"
     },
     {
       "name": "Stebs04",
@@ -94,7 +107,8 @@
       "html_url": "https://github.com/Stebs04/Stebs04",
       "description": null,
       "language": null,
-      "homepage": null
+      "homepage": null,
+      "updated_at": "2025-10-09T09:39:12Z"
     }
   ],
   "screenshots": {

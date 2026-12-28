@@ -15,18 +15,25 @@
             } catch (e) {}
         })();
     </script>
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
     <nav class="navbar" aria-label="Navigazione principale">
         <div class="nav-inner">
             <a href="index.html" class="nav-brand">
-                <span class="brand-badge">SB</span>
-                <span>Stefano Bellan</span>
+                <span class="brand-badge" aria-hidden="true">SB</span>
+                <span class="brand-text">Stefano Bellan</span>
             </a>
+
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="index.html#esperienza" class="nav-link">Esperienza</a>
+                <a href="index.html#progetti-evidenza" class="nav-link">Progetti</a>
+                <a href="index.html#altri-progetti" class="nav-link">Altri progetti</a>
+                <a href="index.html#contatti" class="nav-link">Contatti</a>
+            </div>
+
             <div class="nav-actions">
-                <a href="index.html" class="nav-link">Portfolio</a>
-                <a href="https://github.com/Stebs04" target="_blank" rel="noopener noreferrer" class="nav-link">GitHub</a>
                 <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Attiva tema scuro" aria-pressed="false">
                     <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
@@ -44,21 +51,43 @@
                     </svg>
                     <span class="theme-label">Scuro</span>
                 </button>
+                <button id="nav-menu-toggle" class="nav-menu-toggle" type="button" aria-label="Apri menu di navigazione" aria-expanded="false" aria-controls="mobile-nav">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
             </div>
+        </div>
+        <div id="mobile-nav" class="mobile-nav" hidden>
+            <a href="index.html" class="mobile-nav-link">Home</a>
+            <a href="index.html#esperienza" class="mobile-nav-link">Esperienza</a>
+            <a href="index.html#progetti-evidenza" class="mobile-nav-link">Progetti in evidenza</a>
+            <a href="index.html#altri-progetti" class="mobile-nav-link">Altri progetti</a>
+            <a href="index.html#contatti" class="mobile-nav-link">Contatti</a>
         </div>
     </nav>
 
     <header class="project-hero">
-        <a href="index.html" class="back-link">&larr; Torna al Portfolio</a>
+        <a id="back-to-portfolio" href="index.html#progetti-evidenza" class="back-link">&larr; Torna al Portfolio</a>
         <div class="project-header-card">
+            <span id="repo-badge" class="project-badge" style="display: none;"></span>
             <h1 id="repo-title">Caricamento...</h1>
             <div id="repo-meta" class="repo-meta"></div>
             <p id="repo-desc"></p>
+            <div id="repo-tech-stack" class="tech-stack-row" style="display: none;"></div>
             <div id="repo-links" class="action-buttons"></div>
         </div>
     </header>
 
     <main class="project-main">
+        <!-- Contributo personale / caratteristiche tecniche (quando documentato) -->
+        <section id="contribution-card" class="detail-info-card" style="display: none;" aria-labelledby="contribution-title">
+            <h2 id="contribution-title" class="detail-info-heading">Il mio contributo</h2>
+            <ul id="contribution-list" class="detail-info-list"></ul>
+        </section>
+
         <!-- Carosello / Galleria Immagini -->
         <section id="carousel-container" class="gallery-card carousel-hidden" aria-label="Galleria screenshot progetto">
             <div class="gallery-toolbar">
@@ -118,18 +147,24 @@
         <img id="lightbox-img" alt="Anteprima ingrandita">
     </div>
 
-    <!-- INIZIO FOOTER -->
-    <footer>
-        <div class="social-links">
-            <a href="https://github.com/Stebs04" target="_blank" rel="noopener noreferrer">GitHub</a>
-            <a href="https://www.linkedin.com/in/stefano-bellan-3aa208272" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-            <a href="https://www.instagram.com/IL_TUO_PROFILO" target="_blank" rel="noopener noreferrer">Instagram</a>
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-identity">
+                <strong>Stefano Bellan</strong>
+                <span>Junior Full Stack Developer | Backend &amp; Web Applications</span>
+            </div>
+            <div class="social-links">
+                <a href="mailto:stefanobellan94@gmail.com">Email</a>
+                <a href="https://github.com/Stebs04" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/in/stefano-bellan-3aa208272" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </div>
         </div>
-        <p>&copy; 2026 Stefano Bellan. Tutti i diritti riservati.</p>
+        <p class="footer-copy">&copy; 2026 Stefano Bellan. Tutti i diritti riservati.</p>
     </footer>
-    <!-- FINE FOOTER -->
 
-    <script src="theme.js?v=4"></script>
-    <script src="project.js?v=4"></script>
+    <script src="theme.js?v=5"></script>
+    <script src="js/projects-config.js?v=1"></script>
+    <script src="js/github-api.js?v=1"></script>
+    <script src="project.js?v=5"></script>
 </body>
 </html>
