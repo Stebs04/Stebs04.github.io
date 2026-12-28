@@ -304,33 +304,39 @@
     function renderEducation() {
         const container = document.getElementById('education-container');
         if (!container || !profile || !profile.education) return;
-        const edu = profile.education;
+        const items = Array.isArray(profile.education) ? profile.education : [profile.education];
         container.innerHTML = '';
 
-        const card = createEl('article', 'education-card');
+        items.forEach(edu => {
+            const card = createEl('article', 'education-card');
 
-        const mainCol = createEl('div', 'education-main');
-        mainCol.appendChild(createEl('span', 'education-year-pill', `A.A. ${edu.academicYear}`));
-        mainCol.appendChild(createEl('h3', 'education-degree', edu.degree));
-        mainCol.appendChild(createEl('p', 'education-institution', edu.institution));
+            const mainCol = createEl('div', 'education-main');
+            if (edu.academicYear) {
+                mainCol.appendChild(createEl('span', 'education-year-pill', `A.A. ${edu.academicYear}`));
+            }
+            mainCol.appendChild(createEl('h3', 'education-degree', edu.degree));
+            mainCol.appendChild(createEl('p', 'education-institution', edu.institution));
 
-        const thesis = createEl('p', 'education-thesis');
-        thesis.innerHTML = `<strong>Tesi:</strong> &ldquo;${edu.thesis}&rdquo;`;
-        mainCol.appendChild(thesis);
+            if (edu.thesis) {
+                const thesis = createEl('p', 'education-thesis');
+                thesis.innerHTML = `<strong>Tesi:</strong> &ldquo;${edu.thesis}&rdquo;`;
+                mainCol.appendChild(thesis);
+            }
 
-        const statsCol = createEl('div', 'education-stats');
+            const statsCol = createEl('div', 'education-stats');
 
-        const dateBox = createEl('div', 'edu-stat-item');
-        dateBox.appendChild(createEl('span', 'edu-stat-label', 'Data conseguimento'));
-        dateBox.appendChild(createEl('strong', 'edu-stat-value', edu.graduationDate));
+            const dateBox = createEl('div', 'edu-stat-item');
+            dateBox.appendChild(createEl('span', 'edu-stat-label', edu.dateLabel || 'Data conseguimento'));
+            dateBox.appendChild(createEl('strong', 'edu-stat-value', edu.graduationDate));
 
-        const gradeBox = createEl('div', 'edu-stat-item');
-        gradeBox.appendChild(createEl('span', 'edu-stat-label', 'Voto finale'));
-        gradeBox.appendChild(createEl('strong', 'edu-stat-value edu-grade', edu.finalGrade));
+            const gradeBox = createEl('div', 'edu-stat-item');
+            gradeBox.appendChild(createEl('span', 'edu-stat-label', 'Voto finale'));
+            gradeBox.appendChild(createEl('strong', 'edu-stat-value edu-grade', edu.finalGrade));
 
-        statsCol.append(dateBox, gradeBox);
-        card.append(mainCol, statsCol);
-        container.appendChild(card);
+            statsCol.append(dateBox, gradeBox);
+            card.append(mainCol, statsCol);
+            container.appendChild(card);
+        });
     }
 
     function renderContacts() {

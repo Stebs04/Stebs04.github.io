@@ -926,6 +926,12 @@ main {
 }
 
 /* --- FORMAZIONE --- */
+.education-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
 .education-card {
     background: var(--card-bg);
     border: 1px solid var(--border-color);

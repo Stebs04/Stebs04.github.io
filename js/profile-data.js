@@ -118,14 +118,24 @@ window.PORTFOLIO_PROFILE = {
             ]
         }
     ],
-    education: {
-        degree: 'Laurea Triennale in Informatica',
-        institution: 'Università del Piemonte Orientale (UPO), sede di Vercelli',
-        graduationDate: '17 dicembre 2026',
-        finalGrade: '91/110',
-        thesis: 'Architettura e Sicurezza di una piattaforma Web Multi-Tenant',
-        academicYear: '2025/2026'
-    },
+    education: [
+        {
+            degree: 'Laurea Triennale in Informatica',
+            institution: 'Università del Piemonte Orientale (UPO), sede di Vercelli',
+            dateLabel: 'Data conseguimento',
+            graduationDate: '17 dicembre 2026',
+            finalGrade: '91/110',
+            thesis: 'Architettura e Sicurezza di una piattaforma Web Multi-Tenant',
+            academicYear: '2025/2026'
+        },
+        {
+            degree: 'Diploma da Perito Informatico',
+            institution: 'ITI Giulio Cesare Faccio di Vercelli',
+            dateLabel: 'Anno conseguimento',
+            graduationDate: '2023',
+            finalGrade: '81/100'
+        }
+    ],
     contacts: {
         email: 'stefanobellan94@gmail.com',
         github: 'https://github.com/Stebs04',
